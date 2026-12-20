@@ -88,19 +88,21 @@ function drawEnvironment() {
       ctx.bezierCurveTo(W * 0.33, y + 12, W * 0.66, y - 12, W, y);
       ctx.stroke();
     }
-    for (const px of) {
+    const piers = new Array(120, 520);
+    for (const px of piers) {
       ctx.fillStyle = '#0b1a26';
       ctx.fillRect(px, 0, 80, H);
       ctx.strokeStyle = 'rgba(130, 210, 255, 0.22)';
-      ctx.setLineDash([14, 14]);
+      ctx.setLineDash(new Array(14, 14));
       ctx.beginPath();
       ctx.moveTo(px + 40, groundScroll - 120);
       ctx.lineTo(px + 40, H);
       ctx.stroke();
-      ctx.setLineDash([]);
+      ctx.setLineDash(new Array());
     }
   } else if (stg.theme === 'foundry') {
-    for (const lx of) {
+    const channels = new Array(160, 540);
+    for (const lx of channels) {
       const lg = ctx.createLinearGradient(lx - 24, 0, lx + 24, 0);
       lg.addColorStop(0, 'rgba(255, 80, 20, 0.05)');
       lg.addColorStop(0.5, 'rgba(255, 145, 40, 0.36)');
@@ -334,6 +336,3 @@ function updateParticles(dt) {
     const ct = contrails[i];
     ct.life -= dt;
     ct.y += 145 * dt;
-    if (ct.life <= 0) contrails.splice(i, 1);
-  }
-
