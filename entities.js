@@ -12,10 +12,10 @@ function resetPlayer() {
   player.invuln = 2.0;
   player.power = 1;
   player.laserRamp = 0;
-  player.wingmen = [
+  player.wingmen = new Array(
     { x: player.x - 32, y: player.y + 12 },
     { x: player.x + 32, y: player.y + 12 }
-  ];
+  );
 }
 
 function triggerBomb() {
@@ -63,10 +63,10 @@ function updatePlayer(dt) {
   }
 
   const spread = player.laserMode ? 14 : 34;
-  const targets = [
+  const targets = new Array(
     { x: player.x - spread, y: player.y + (player.laserMode ? -14 : 12) },
     { x: player.x + spread, y: player.y + (player.laserMode ? -14 : 12) }
-  ];
+  );
   for (let i = 0; i < 2; i++) {
     player.wingmen[i].x += (targets[i].x - player.wingmen[i].x) * Math.min(1, 20 * dt);
     player.wingmen[i].y += (targets[i].y - player.wingmen[i].y) * Math.min(1, 20 * dt);
