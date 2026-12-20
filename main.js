@@ -331,3 +331,163 @@ function drawOverlayScreen() {
     ctx.font = '16px monospace';
     ctx.fillText('6-STAGE HEAVY BULLET-HELL EDITION', W / 2, H * 0.33);
 
+    ctx.fillText('6-STAGE HEAVY BULLET-HELL EDITION', W / 2, H * 0.33);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 48px monospace';
+    ctx.fillText('DODON NEO CYBER', W / 2, H * 0.385);
+
+    ctx.fillStyle = '#ff6b4a';
+    ctx.font = 'bold 16px monospace';
+    ctx.fillText('TYPE-A "CRIMSON HORNET" READY', W / 2, H * 0.43);
+
+    ctx.fillStyle = '#9ed4ff';
+    ctx.font = 'bold 21px sans-serif';
+    ctx.fillText('画面をタップして出撃（全6ステージ）', W / 2, H * 0.52);
+
+    ctx.fillStyle = 'rgba(195, 225, 248, 0.88)';
+    ctx.font = '15px sans-serif';
+    ctx.fillText('画面スライドで機体操作（オートショット）', W / 2, H * 0.60);
+    ctx.fillText('左下 [LASER] 長押しで極太メガビーム照射', W / 2, H * 0.635);
+    ctx.fillText('右下 [BOMB] で緊急ハイパーボム', W / 2, H * 0.67);
+
+  } else if (state.mode === 'STAGE_CLEAR') {
+    const stg = STAGES[state.stageIndex];
+    ctx.fillStyle = 'rgba(4, 10, 20, 0.65)';
+    ctx.fillRect(0, H * 0.36, W, 175);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = stg.accent;
+    ctx.font = 'bold 36px monospace';
+    ctx.fillText(`STAGE 0${stg.num} CLEAR!`, W / 2, H * 0.36 + 58);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '20px monospace';
+    ctx.fillText(`STAGE BONUS: +${(stg.num * 25000).toLocaleString()} PTS`, W / 2, H * 0.36 + 102);
+
+    ctx.fillStyle = '#9ed4ff';
+    ctx.font = '16px sans-serif';
+    ctx.fillText(`次期作戦空域 STAGE 0${stg.num + 1} へ突入...`, W / 2, H * 0.36 + 142);
+
+  } else if (state.mode === 'ALLCLEAR') {
+    ctx.fillStyle = 'rgba(4, 10, 22, 0.82)';
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#4de2ff';
+    ctx.font = 'bold 20px monospace';
+    ctx.fillText('ALL 6 STAGES COMPLETED', W / 2, H * 0.34);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 46px monospace';
+    ctx.fillText('MISSION ACCOMPLISHED', W / 2, H * 0.40);
+
+    ctx.fillStyle = '#ffbe44';
+    ctx.font = 'bold 28px monospace';
+    ctx.fillText(`FINAL SCORE: ${state.score.toLocaleString()}`, W / 2, H * 0.48);
+
+    ctx.fillStyle = '#9ed4ff';
+    ctx.font = 'bold 20px sans-serif';
+    ctx.fillText('画面をタップして再出撃', W / 2, H * 0.58);
+
+  } else if (state.mode === 'PAUSED') {
+    ctx.fillStyle = 'rgba(4, 9, 18, 0.68)';
+    ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 40px monospace';
+    ctx.fillText('SYSTEM PAUSED', W / 2, H * 0.48);
+
+  } else if (state.mode === 'GAMEOVER') {
+    ctx.fillStyle = 'rgba(10, 4, 8, 0.80)';
+    ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ff5e6c';
+    ctx.font = 'bold 44px monospace';
+    ctx.fillText('AIRCRAFT LOST', W / 2, H * 0.39);
+
+    ctx.fillStyle = '#9ed4ff';
+    ctx.font = '18px monospace';
+    ctx.fillText(`REACHED STAGE 0${state.stageIndex + 1} / 6`, W / 2, H * 0.44);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '24px monospace';
+    ctx.fillText(`FINAL SCORE: ${state.score.toLocaleString()}`, W / 2, H * 0.495);
+
+    ctx.fillStyle = '#9ed4ff';
+    ctx.font = 'bold 20px sans-serif';
+    ctx.fillText('画面をタップして再出撃', W / 2, H * 0.58);
+  }
+}
+
+initEnvironment();
+let lastTime = performance.now();
+
+function loop(now) {
+  requestAnimationFrame(loop);
+  const rawDt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+
+  if (state.mode === 'PAUSED') {
+    drawOverlayScreen();
+    return;
+  }
+
+  if (state.hitstop > 0) {
+    state.hitstop -= rawDt;
+    return;
+  }
+
+  const dt = rawDt;
+  state.time += dt;
+  if (state.shake > 0) state.shake = Math.max(0, state.shake - 46 * dt);
+  if (state.bombFlash > 0) state.bombFlash = Math.max(0, state.bombFlash - 1.8 * dt);
+  if (state.warningTimer > 0) state.warningTimer = Math.max(0, state.warningTimer - dt);
+  if (state.stageBannerTimer > 0) state.stageBannerTimer = Math.max(0, state.stageBannerTimer - dt);
+  if (state.comboTimer > 0) {
+    state.comboTimer -= dt;
+    if (state.comboTimer <= 0) state.combo = 0;
+  }
+
+  if (state.mode === 'STAGE_CLEAR') {
+    state.stageClearTimer -= dt;
+    if (state.stageClearTimer <= 0) {
+      state.score += (state.stageIndex + 1) * 25000;
+      state.mode = 'PLAYING';
+      startStage(state.stageIndex + 1);
+    }
+  }
+
+  const activePlay = state.mode === 'PLAYING' || state.mode === 'STAGE_CLEAR';
+  updateEnvironment(dt, activePlay ? 1.15 : 0.45);
+
+  if (activePlay) {
+    updatePlayer(dt);
+    updateWaveDirector(dt);
+    updateEnemies(dt);
+    updateProjectiles(dt);
+  }
+  updateParticles(dt);
+
+  ctx.save();
+  if (state.shake > 0) {
+    const sx = (Math.random() - 0.5) * state.shake;
+    const sy = (Math.random() - 0.5) * state.shake;
+    ctx.translate(sx, sy);
+  }
+
+  drawEnvironment();
+  drawProjectiles();
+  drawEnemies();
+  if (activePlay) {
+    drawMegaLaser();
+    drawPlayer();
+  }
+  drawParticles();
+  ctx.restore();
+
+  drawHUD();
+  drawOverlayScreen();
+}
+
+requestAnimationFrame(loop);
