@@ -336,3 +336,104 @@ function updateParticles(dt) {
     const ct = contrails[i];
     ct.life -= dt;
     ct.y += 145 * dt;
+    if (ct.life <= 0) contrails.splice(i, 1);
+  }
+
+  for (let i = shockwaves.length - 1; i >= 0; i--) {
+    const s = shockwaves[i];
+    s.life -= dt;
+    if (s.life <= 0) {
+      shockwaves.splice(i, 1);
+      continue;
+    }
+    const t = 1 - s.life / s.maxLife;
+    s.r = 6 + (s.maxR - 6) * (1 - Math.pow(1 - t, 3));
+  }
+
+  for (let i = dynamicLights.length - 1; i >= 0; i--) {
+    dynamicLights[i].life -= dt;
+    if (dynamicLights[i].life <= 0) dynamicLights.splice(i, 1);
+  }
+}
+
+function drawParticles() {
+  for (const ct of contrails) {
+    const alpha = (ct.life / ct.maxLife) * 0.28;
+    ctx.fillStyle = `rgba(215, 238, 255, ${alpha})`;
+    ctx.beginPath();
+    ctx.arc(ct.x, ct.y, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  for (const p of particles) {
+    if (p.type === 'smoke') {
+      const alpha = Math.min(0.44, (p.life / p.maxLife) * 0.52);
+      ctx.fillStyle = `rgba(20, 26, 34, ${alpha})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (p.type === 'debris') {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.6);
+      ctx.restore();
+    }
+  }
+
+  for (const c of casings) {
+    ctx.save();
+    ctx.translate(c.x, c.y);
+    ctx.rotate(c.rot);
+    ctx.fillStyle = `rgba(235, 190, 95, ${Math.min(1, c.life * 2)})`;
+    ctx.fillRect(-2, -0.8, 4, 1.6);
+    ctx.restore();
+  }
+
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+
+  for (const p of particles) {
+    if (p.type === 'fire') {
+      const ratio = p.life / p.maxLife;
+      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size);
+      g.addColorStop(0, `rgba(255, 245, 200, ${ratio})`);
+      g.addColorStop(0.4, p.color);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (p.type === 'spark') {
+      ctx.strokeStyle = p.color;
+      ctx.lineWidth = p.size;
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x - p.vx * 0.035, p.y - p.vy * 0.035);
+      ctx.stroke();
+    }
+  }
+
+  for (const s of shockwaves) {
+    const alpha = (s.life / s.maxLife) * 0.72;
+    ctx.strokeStyle = `rgba(${s.color}, ${alpha})`;
+    ctx.lineWidth = 2.6 * (s.life / s.maxLife);
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  for (const l of dynamicLights) {
+    const alpha = l.life / l.maxLife;
+    const g = ctx.createRadialGradient(l.x, l.y, 0, l.x, l.y, l.r);
+    g.addColorStop(0, l.color.replace(/[\d.]+\)$/, `${alpha})`));
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(l.x, l.y, l.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
