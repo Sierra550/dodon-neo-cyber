@@ -291,3 +291,159 @@ function drawPlayer() {
   ctx.closePath();
   ctx.fill();
 
+  const thrustLen = (player.laserMode ? 22 : 34) + Math.random() * 14;
+  const nozzles = new Array(-7.5, 7.5);
+  for (const ox of nozzles) {
+    const grad = ctx.createLinearGradient(ox, 20, ox, 20 + thrustLen);
+    grad.addColorStop(0, '#ffffff');
+    grad.addColorStop(0.22, '#6be0ff');
+    grad.addColorStop(0.65, 'rgba(35, 120, 255, 0.45)');
+    grad.addColorStop(1, 'rgba(35, 120, 255, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(ox - 4.2, 20);
+    ctx.lineTo(ox + 4.2, 20);
+    ctx.lineTo(ox, 20 + thrustLen);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#1b222c';
+    ctx.fillRect(ox - 4.5, 17, 9, 5);
+    ctx.strokeStyle = '#6d829c';
+    ctx.lineWidth = 0.9;
+    ctx.strokeRect(ox - 4.5, 17, 9, 5);
+  }
+
+  const missiles = new Array(-24, 24);
+  for (const mx of missiles) {
+    ctx.fillStyle = '#9aaec4';
+    ctx.fillRect(mx - 1.5, -10, 3, 18);
+    ctx.fillStyle = '#e03e2d';
+    ctx.fillRect(mx - 1.5, -12, 3, 3);
+  }
+
+  const wingGrad = ctx.createLinearGradient(-42, 0, 42, 0);
+  wingGrad.addColorStop(0, '#2a3545');
+  wingGrad.addColorStop(0.25, '#5b6e87');
+  wingGrad.addColorStop(0.5, '#7e93ad');
+  wingGrad.addColorStop(0.75, '#5b6e87');
+  wingGrad.addColorStop(1, '#2a3545');
+
+  ctx.fillStyle = wingGrad;
+  ctx.beginPath();
+  ctx.moveTo(0, -34);
+  ctx.lineTo(10, -14);
+  ctx.lineTo(22, -16);
+  ctx.lineTo(42, -4);
+  ctx.lineTo(39, 8);
+  ctx.lineTo(18, 12);
+  ctx.lineTo(15, 22);
+  ctx.lineTo(9, 19);
+  ctx.lineTo(-9, 19);
+  ctx.lineTo(-15, 22);
+  ctx.lineTo(-18, 12);
+  ctx.lineTo(-39, 8);
+  ctx.lineTo(-42, -4);
+  ctx.lineTo(-22, -16);
+  ctx.lineTo(-10, -14);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = '#b4cae3';
+  ctx.lineWidth = 1.1;
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(15, 23, 34, 0.65)';
+  ctx.lineWidth = 0.9;
+  ctx.beginPath();
+  ctx.moveTo(-14, -10);
+  ctx.lineTo(-36, 0);
+  ctx.moveTo(14, -10);
+  ctx.lineTo(36, 0);
+  ctx.moveTo(-12, 4);
+  ctx.lineTo(-32, 6);
+  ctx.moveTo(12, 4);
+  ctx.lineTo(32, 6);
+  ctx.stroke();
+
+  ctx.fillStyle = '#d93829';
+  ctx.beginPath();
+  ctx.moveTo(-25, -8);
+  ctx.lineTo(-35, -3);
+  ctx.lineTo(-33, 2);
+  ctx.lineTo(-23, -3);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(25, -8);
+  ctx.lineTo(35, -3);
+  ctx.lineTo(33, 2);
+  ctx.lineTo(23, -3);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#ff3b30';
+  ctx.fillRect(-41, -2, 2.5, 4);
+  ctx.fillStyle = '#34c759';
+  ctx.fillRect(38.5, -2, 2.5, 4);
+
+  const fuseGrad = ctx.createLinearGradient(-8, -36, 8, 20);
+  fuseGrad.addColorStop(0, '#9eb3cc');
+  fuseGrad.addColorStop(0.5, '#667a94');
+  fuseGrad.addColorStop(1, '#394759');
+  ctx.fillStyle = fuseGrad;
+  ctx.beginPath();
+  ctx.moveTo(0, -38);
+  ctx.lineTo(6.5, -16);
+  ctx.lineTo(8, 17);
+  ctx.lineTo(-8, 17);
+  ctx.lineTo(-6.5, -16);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#cfe2f7';
+  ctx.lineWidth = 0.9;
+  ctx.stroke();
+
+  ctx.strokeStyle = '#e2effc';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(0, -38);
+  ctx.lineTo(0, -45);
+  ctx.stroke();
+
+  const canopyGrad = ctx.createLinearGradient(-4, -20, 4, -4);
+  canopyGrad.addColorStop(0, '#fff3b0');
+  canopyGrad.addColorStop(0.35, '#d48817');
+  canopyGrad.addColorStop(0.75, '#4a2c06');
+  canopyGrad.addColorStop(1, '#1c1204');
+  ctx.fillStyle = canopyGrad;
+  ctx.beginPath();
+  ctx.ellipse(0, -12, 3.6, 10.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#2c3847';
+  ctx.lineWidth = 1.1;
+  ctx.stroke();
+
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+  ctx.beginPath();
+  ctx.ellipse(-1.1, -15, 1.0, 4.2, -0.15, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+
+  if (player.laserMode) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 65, 85, 0.95)';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(player.x, player.y, player.radius + 3.5, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
