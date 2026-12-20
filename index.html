@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>DODON NEO CYBER — 6-STAGE COMPLETE EDITION</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="game-wrapper">
+  <div id="hud-overlay">
+    <button id="btn-sound" class="btn-ui">SOUND: OFF</button>
+    <button id="btn-pause" class="btn-ui">PAUSE</button>
+  </div>
+  <canvas id="gameCanvas"></canvas>
+  <div id="touch-controls">
+    <div id="btn-laser" class="tactical-btn">
+      <span>LASER</span>
+      <span style="font-size:9px;opacity:0.85;">極太照射</span>
+    </div>
+    <div id="btn-bomb" class="tactical-btn">
+      <span>BOMB</span>
+      <span style="font-size:9px;opacity:0.85;">ハイパーボム</span>
+    </div>
+  </div>
+</div>
+
+<!-- 役割ごとに分割したJavaScriptファイルを順番に読み込み -->
+<script src="sound.js"></script>
+<script src="data.js"></script>
+<script src="environment.js"></script>
+<script src="entities.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
