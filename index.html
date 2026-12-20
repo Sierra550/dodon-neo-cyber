@@ -25,11 +25,22 @@
   </div>
 </div>
 
-<!-- 役割ごとに分割したJavaScriptファイルを順番に読み込み -->
+<!-- エラーが起きた場所を画面に直接表示する機能 -->
+<script>
+window.onerror = function(msg, url, line) {
+  const file = url ? url.split('/').pop() : 'unknown';
+  document.body.insertAdjacentHTML('beforeend',
+    '<div style="position:fixed;top:60px;left:10px;right:10px;background:#900;color:#fff;padding:12px;z-index:9999;font-family:monospace;font-size:13px;border:2px solid #fff;">' +
+    'ERROR: ' + file + ' (' + line + '行目)<br>' + msg + '</div>'
+  );
+};
+</script>
+
 <script src="sound.js"></script>
 <script src="data.js"></script>
 <script src="environment.js"></script>
 <script src="entities.js"></script>
+<script src="enemies.js"></script>
 <script src="main.js"></script>
 </body>
 </html>
